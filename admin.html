@@ -109,16 +109,17 @@ th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--su
   <h2>Panel de <em>Marianela</em></h2>
   <form id="f-clave" style="display:grid;gap:12px">
     <label class="c" for="clave">Clave del panel<input id="clave" type="password" inputmode="numeric" autocomplete="current-password" required></label>
-    <label style="display:flex;gap:10px;align-items:center;font-size:.88rem" for="recordar"><input type="checkbox" id="recordar">Recordarme en este dispositivo</label>
     <button class="btn p" type="submit">Entrar</button>
     <p class="ayuda" id="clave-msj" role="alert"></p>
+    <p class="ayuda"><a href="#" id="ir-crear">Es la primera vez: crear la clave</a></p>
   </form>
   <form id="f-crear" style="display:grid;gap:12px" hidden>
-    <p class="ayuda">Es la primera vez que se abre el panel. Elegí la clave para entrar: puede ser un número. Después se cambia desde la pestaña Página.</p>
+    <p class="ayuda">Elegí la clave para entrar al panel: puede ser un número. Después se cambia desde la pestaña Página.</p>
     <label class="c" for="nueva1">Clave nueva (6 caracteres o más)<input id="nueva1" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" required></label>
     <label class="c" for="nueva2">Repetila<input id="nueva2" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" required></label>
     <button class="btn p" type="submit">Crear clave y entrar</button>
     <p class="ayuda" id="crear-msj" role="alert"></p>
+    <p class="ayuda"><a href="#" id="ir-entrar">Ya tengo clave</a></p>
   </form>
 </div>
 
@@ -483,7 +484,7 @@ const ENLAZAR = {
   pagina(v) {
     const fc = $('#f-cambio'); if (fc) fc.onsubmit = async e => { e.preventDefault(); const a = $('#k-1').value, b = $('#k-2').value;
       if (a !== b) return aviso('Las dos claves no coinciden');
-      try { await Datos.cambiarClave(clave, a); clave = a; try { if (localStorage.getItem('mc_panel_clave')) localStorage.setItem('mc_panel_clave', a); } catch (x) {} fc.reset(); aviso('Clave cambiada'); } catch (x) { aviso(x.message); } };
+      try { await Datos.cambiarClave(clave, a); fc.reset(); aviso('Clave cambiada'); } catch (x) { aviso(x.message); } };
     v.querySelectorAll('[data-regalo]').forEach(i => i.oninput = () => { cfg.web.regalo[i.dataset.regalo] = i.value.trim(); guardar(); }); $('#w-p').onchange = e => { cfg.web.mostrarPrecios = e.target.checked; guardar(); }; v.querySelectorAll('[data-g]').forEach(i => i.oninput = () => { cfg[i.dataset.g][i.dataset.k] = i.dataset.k === 'whatsapp' ? i.value.replace(/\D/g, '') : i.value; guardar(); }); },
   enlaces(v) {
     v.querySelectorAll('[data-e]').forEach(i => i.oninput = () => { cfg.enlaces[i.dataset.e][i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value.trim(); guardar(); });
@@ -503,23 +504,23 @@ function abrirFicha(k) { pararDictado(); clienteSel = k; borrador = { texto: '',
 
 async function cargar() {
   cfg = await Datos.config();
-  if (!Datos.demo) await Datos.guardarConfig(cfg, clave); // valida la clave y deja la configuración inicial en el servidor
+  if (!Datos.demo) await Datos.guardarConfig(cfg); // deja la configuración completa en la base (la primera vez, la inicial)
   [reservas, contactos, inscripciones, notas] = await Promise.all([Datos.reservas(clave), Datos.contactos(clave), Datos.inscripciones(clave), Datos.notas(clave)]);
   $('#entrada').hidden = true; $('#panel').hidden = false; pintar();
 }
 if (Datos.demo) cargar();
 else (async () => {
-  const guardada = (() => { try { return localStorage.getItem('mc_panel_clave') || ''; } catch (e) { return ''; } })();
-  const recordar = c => { try { if ($('#recordar').checked) localStorage.setItem('mc_panel_clave', c); } catch (e) {} };
-  $('#salir').hidden = false; $('#salir').onclick = e => { e.preventDefault(); try { localStorage.removeItem('mc_panel_clave'); } catch (x) {} location.reload(); };
-  if (guardada) { clave = guardada; try { await cargar(); return; } catch (e) { clave = ''; } }
+  const msj = (t, crear) => { $(crear ? '#crear-msj' : '#clave-msj').textContent = t; };
+  $('#salir').hidden = false; $('#salir').onclick = async e => { e.preventDefault(); try { await Datos.salir(); } catch (x) {} location.reload(); };
+  // Si ya entró antes en este dispositivo, la sesión sigue abierta.
+  try { if (await Datos.sesion()) { await cargar(); return; } } catch (e) { msj(e.message); }
   $('#entrada').hidden = false;
-  $('#f-clave').onsubmit = async e => { e.preventDefault(); clave = $('#clave').value; $('#clave-msj').textContent = 'Entrando…'; try { await cargar(); recordar(clave); } catch (x) { $('#clave-msj').textContent = /intentos/.test(x.message) ? x.message : 'Clave incorrecta o sin conexión.'; } };
-  // Si el panel todavía no tiene clave, la primera persona que entra la elige.
-  try { if (!(await Datos.estadoClave())) { $('#f-clave').hidden = true; $('#f-crear').hidden = false; } } catch (e) { $('#clave-msj').textContent = 'Sin conexión con la agenda.'; }
-  $('#f-crear').onsubmit = async e => { e.preventDefault(); const a = $('#nueva1').value, b = $('#nueva2').value, m = $('#crear-msj');
-    if (a !== b) { m.textContent = 'Las dos claves no coinciden.'; return; }
-    m.textContent = 'Creando…'; try { await Datos.crearClave(a); clave = a; await cargar(); } catch (x) { m.textContent = x.message; } };
+  const alternar = crear => { $('#f-clave').hidden = crear; $('#f-crear').hidden = !crear; };
+  $('#ir-crear').onclick = e => { e.preventDefault(); alternar(true); }; $('#ir-entrar').onclick = e => { e.preventDefault(); alternar(false); };
+  $('#f-clave').onsubmit = async e => { e.preventDefault(); msj('Entrando…'); try { await Datos.entrar($('#clave').value); await cargar(); } catch (x) { msj(x.message); } };
+  $('#f-crear').onsubmit = async e => { e.preventDefault(); const c1 = $('#nueva1').value, c2 = $('#nueva2').value;
+    if (c1 !== c2) return msj('Las dos claves no coinciden.', true);
+    msj('Creando…', true); try { await Datos.crearClave(c1); await cargar(); } catch (x) { msj(x.message, true); } };
 })();
 </script>
 </body>

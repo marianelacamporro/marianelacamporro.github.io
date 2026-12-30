@@ -3,6 +3,9 @@
    - Con API_URL (la URL del Apps Script publicado): reservas reales con Google Calendar y Meet. */
 (function () {
   const API_URL = 'https://script.google.com/macros/s/AKfycbyTqKV15MQFTmkj6j2qle6_Kvlc2f367PrKhWaMAjpBV-ZIL92YYdciYMGjdLMOkGUg/exec'; // pegar acá la URL /exec del Apps Script al publicar
+  // Firebase (proyecto de Marianela): base de datos y acceso al panel. Son datos públicos de conexión, no claves secretas.
+  const FIREBASE = { apiKey: 'AIzaSyCPCBe0ZoaV7cnspqy1ofBvVKFDhgEw40Q', authDomain: 'marianela-camporro.firebaseapp.com', projectId: 'marianela-camporro', appId: '1:812364399877:web:79b89e2a61ff8ad8e1236c' };
+  const DUENIA = 'coachmarianc@gmail.com';
   const TZ = '-03:00'; // Argentina, sin horario de verano
   const K = { config: 'mc_config_v7', reservas: 'mc_reservas_v1', contactos: 'mc_contactos_v1', propuestas: 'mc_propuestas_v1', inscripciones: 'mc_inscripciones_v1', actual: 'mc_propuesta_actual', notas: 'mc_notas_v1' };
 
@@ -65,6 +68,24 @@
     return d;
   }
 
+  /* ---- Panel con datos reales: lee y escribe directo en Firestore, con la sesión de Firebase ---- */
+  let fb;
+  function sdk() {
+    if (fb) return fb;
+    const traer = u => new Promise((ok, mal) => { const e = document.createElement('script'); e.src = 'https://www.gstatic.com/firebasejs/10.14.1/' + u; e.onload = ok; e.onerror = () => mal(new Error('Sin conexión.')); document.head.appendChild(e); });
+    return fb = (async () => {
+      await traer('firebase-app-compat.js'); await Promise.all([traer('firebase-auth-compat.js'), traer('firebase-firestore-compat.js')]);
+      window.firebase.initializeApp(FIREBASE);
+      return { auth: window.firebase.auth(), db: window.firebase.firestore() };
+    })();
+  }
+  const col = async n => (await (await sdk()).db.collection(n).get()).docs.map(d => Object.assign({ id: d.id }, d.data()));
+  const ficha = async () => { const u = (await sdk()).auth.currentUser; if (!u) throw new Error('La sesión venció. Volvé a entrar.'); return u.getIdToken(); };
+  const ERRORES = { 'auth/wrong-password': 'Clave incorrecta.', 'auth/invalid-credential': 'Clave incorrecta.', 'auth/invalid-login-credentials': 'Clave incorrecta.', 'auth/user-not-found': 'El panel todavía no tiene clave. Creala con el enlace de abajo.',
+    'auth/too-many-requests': 'Demasiados intentos. Probá de nuevo en unos minutos.', 'auth/email-already-in-use': 'El panel ya tiene clave. Entrá con ella.', 'auth/weak-password': 'La clave tiene que tener al menos 6 caracteres.',
+    'auth/requires-recent-login': 'Por seguridad, salí del panel, volvé a entrar y cambiá la clave enseguida.', 'auth/network-request-failed': 'Sin conexión.', 'permission-denied': 'Esta cuenta no tiene permiso.' };
+  const claro = e => new Error(ERRORES[e && e.code] || (e && e.message) || 'No se pudo completar la operación.');
+
   async function api(accion, datos) {
     const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion }, datos || {})) });
     const j = await r.json();
@@ -108,11 +129,13 @@
     demo: !API_URL, K, PREDETERMINADO, fechaAR, sumarDias, diaSemana, lunes, instante, turnos, ocupadoDe, aMin, aHora, clon, dinero,
 
     async config() {
-      if (API_URL) { try { return completar((await api('config')).config); } catch (e) { /* si falla, se muestra lo predeterminado */ } }
+      // La configuración se lee directo de la base: es pública y responde en décimas de segundo.
+      if (API_URL) { try { const r = await fetch('https://firestore.googleapis.com/v1/projects/' + FIREBASE.projectId + '/databases/(default)/documents/config/actual?key=' + FIREBASE.apiKey);
+        const d = r.ok ? await r.json() : null, t = d && d.fields && d.fields.json && d.fields.json.stringValue; return completar(t ? JSON.parse(t) : null); } catch (e) { /* si falla, se muestra lo predeterminado */ } }
       return completar(leer(K.config, null));
     },
     async guardarConfig(c, clave) {
-      if (API_URL) return api('guardarConfig', { config: c, clave });
+      if (API_URL) { try { await (await sdk()).db.doc('config/actual').set({ json: JSON.stringify(c) }); return { ok: true }; } catch (e) { throw claro(e); } }
       if (!escribir(K.config, c)) throw new Error('Este navegador no permite guardar.');
       return { ok: true };
     },
@@ -144,11 +167,11 @@
       return { ok: true };
     },
     async reservas(clave) {
-      if (API_URL) return (await api('reservas', { clave })).reservas;
+      if (API_URL) return col('reservas');
       return leer(K.reservas, []);
     },
     async cambiarEstado(id, estado, clave) {
-      if (API_URL) return api('cambiarEstado', { id, estado, clave });
+      if (API_URL) return api('cambiarEstado', { id, estado, token: await ficha() });
       const todas = leer(K.reservas, []); const x = todas.find(y => y.id === id);
       if (x) { x.estado = estado; escribir(K.reservas, todas); }
       return { ok: true };
@@ -164,7 +187,7 @@
       return g.planes.map(p => { const rebaja = hay ? lista * p.dto / 100 : 0, total = hay ? Math.max(0, lista - rebaja - pagado) : 0; return { cuotas: p.cuotas, dto: p.dto, lista: hay ? lista : 0, rebaja, pagado: hay ? pagado : 0, total, cuota: total / p.cuotas }; });
     },
     async crearPropuesta(p, clave) {
-      if (API_URL) return (await api('crearPropuesta', Object.assign({ clave }, p))).propuesta;
+      if (API_URL) return (await api('crearPropuesta', Object.assign({ token: await ficha() }, p))).propuesta;
       const todas = leer(K.propuestas, []), nueva = Object.assign({ id: nuevoId('P'), creada: new Date().toISOString() }, p);
       todas.push(nueva); escribir(K.propuestas, todas); escribir(K.actual, nueva.id);
       return nueva;
@@ -184,11 +207,11 @@
       return ins;
     },
     async inscripciones(clave) {
-      if (API_URL) return (await api('inscripciones', { clave })).inscripciones;
+      if (API_URL) return (await col('inscripciones')).map(x => { try { x.sesiones = JSON.parse(x.sesiones); } catch (e) { x.sesiones = []; } return x; });
       return leer(K.inscripciones, []);
     },
     async aprobarInscripcion(id, clave) {
-      if (API_URL) return api('aprobarInscripcion', { id, clave });
+      if (API_URL) return api('aprobarInscripcion', { id, token: await ficha() });
       const todas = leer(K.inscripciones, []), x = todas.find(y => y.id === id); if (x) x.estado = 'activa';
       const reservas = leer(K.reservas, []); reservas.forEach(r => { if (r.grupo === id && r.estado === 'pendiente') r.estado = 'confirmada'; });
       escribir(K.inscripciones, todas); escribir(K.reservas, reservas);
@@ -197,23 +220,27 @@
 
     /* Ficha de clientes: notas y duración real de las sesiones. */
     async notas(clave) {
-      if (API_URL) return (await api('notas', { clave })).notas;
+      if (API_URL) return col('notas');
       return leer(K.notas, []);
     },
     async guardarNota(n, clave) {
-      if (API_URL) return (await api('guardarNota', Object.assign({ clave }, n))).nota;
+      if (API_URL) { const nueva = { id: nuevoId('N'), creada: new Date().toISOString(), cliente: String(n.cliente || '').toLowerCase(), reservaId: n.reservaId || '', min: Number(n.min) || '', texto: String(n.texto || '').slice(0, 6000) };
+        try { await (await sdk()).db.collection('notas').doc(nueva.id).set(nueva); } catch (e) { throw claro(e); } return nueva; }
       const todas = leer(K.notas, []), nueva = Object.assign({ id: nuevoId('N'), creada: new Date().toISOString() }, n);
       todas.push(nueva); if (!escribir(K.notas, todas)) throw new Error('Este navegador no permite guardar.');
       return nueva;
     },
     async borrarNota(id, clave) {
-      if (API_URL) return api('borrarNota', { id, clave });
+      if (API_URL) { try { await (await sdk()).db.collection('notas').doc(id).delete(); } catch (e) { throw claro(e); } return { ok: true }; }
       escribir(K.notas, leer(K.notas, []).filter(x => x.id !== id)); return { ok: true };
     },
     /* Clave del panel: se crea la primera vez que se entra y se cambia desde el panel. */
-    async estadoClave() { return API_URL ? (await api('estadoClave')).hay : true; },
-    async crearClave(nueva) { return api('crearClave', { nueva }); },
-    async cambiarClave(clave, nueva) { return api('cambiarClave', { clave, nueva }); },
+    /* Acceso al panel: una sola cuenta (la de Marianela) con la clave que ella elige. La sesión queda abierta en el dispositivo. */
+    async sesion() { const { auth } = await sdk(); return new Promise(ok => { const fin = auth.onAuthStateChanged(u => { fin(); ok(!!u && String(u.email).toLowerCase() === DUENIA); }); }); },
+    async entrar(clave) { try { await (await sdk()).auth.signInWithEmailAndPassword(DUENIA, clave); } catch (e) { throw claro(e); } },
+    async crearClave(nueva) { try { await (await sdk()).auth.createUserWithEmailAndPassword(DUENIA, nueva); } catch (e) { throw claro(e); } },
+    async cambiarClave(clave, nueva) { try { await (await sdk()).auth.currentUser.updatePassword(nueva); } catch (e) { throw claro(e); } },
+    async salir() { await (await sdk()).auth.signOut(); },
 
     async guardarContacto(c) {
       if (API_URL) return api('contacto', c);
@@ -221,7 +248,7 @@
       return { ok: true };
     },
     async contactos(clave) {
-      if (API_URL) return (await api('contactos', { clave })).contactos;
+      if (API_URL) return col('contactos');
       return leer(K.contactos, []);
     },
     precio(s) {
