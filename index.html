@@ -1154,13 +1154,17 @@ async function enviarReserva(e) {
   const falta = !estado.hora ? 'Elegí una hora.' : !v.nombre.ok ? 'Revisá tu nombre.' : !v.tel.ok ? 'Revisá tu número de WhatsApp.' : !v.mail.ok ? 'Revisá tu correo.' : llamada && !c.con ? 'Decime si venís solo/a o en pareja.' : llamada && !c.hace ? 'Decime hace cuánto te pasa.' : !v.motivo.ok ? v.motivo.msj : !c.ok ? 'Falta aceptar el uso de tus datos.' : '';
   if (falta) { msj.textContent = falta; const m = document.querySelector('#ag-form .campo.mal input, #ag-form .campo.mal textarea'); if (m) m.focus(); return; }
   const pagos = opcionesPago(s.precio, s.precioUsd);
-  const b = $('#ag-enviar'); b.disabled = true; b.textContent = 'Reservando…'; msj.textContent = '';
+  const b = $('#ag-enviar'); b.disabled = true; msj.textContent = '';
+  // Mientras Google arma la videollamada, el botón cuenta qué está pasando.
+  const pasos = ['Reservando tu horario…', 'Creando tu videollamada…', 'Guardando tu lugar…'], reloj = setInterval(() => { b.textContent = pasos[Math.min(++reloj.k, pasos.length - 1)]; }, 1500); reloj.k = 0; b.textContent = pasos[0];
   try {
     estado.hecha = await Datos.reservar({ servicioId: s.id, servicio: s.nombre, dur: s.dur, inicio: Datos.instante(estado.fecha, estado.hora).toISOString(), nombre: v.nombre.valor, tel: v.tel.valor, email: v.mail.valor, motivo: (llamada ? c.con + '. Hace cuánto: ' + c.hace + '. ' : '') + c.motivo.trim(), precio: pagos.map(x => x.monto).join(' o '), pagos, pendientePago: pagos.length > 0 });
-    ocupado = await Datos.ocupado(); estado.campos = {}; medir('reserva_hecha', { servicio: s.nombre }); pintarMicro();
+    clearInterval(reloj); estado.campos = {}; medir('reserva_hecha', { servicio: s.nombre });
+    // La confirmación se muestra ya; la agenda se pone al día de fondo.
     pintarAgenda(); $('#agenda').scrollIntoView({ behavior: 'smooth' });
+    Datos.ocupado().then(o => { ocupado = o; pintarMicro(); }).catch(() => {});
   } catch (err) {
-    msj.textContent = err.message; b.disabled = false; b.textContent = 'Confirmar reserva';
+    clearInterval(reloj); msj.textContent = err.message; b.disabled = false; b.textContent = 'Confirmar reserva';
     try { ocupado = await Datos.ocupado(); } catch (x) {}
   }
 }
@@ -1174,7 +1178,7 @@ function pintarConfirmacion(caja) {
     <div class="ok"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:28px;height:28px"><path d="m5 12.5 4.5 4.5L19 7.500"/></svg></div>
     <h3>${falta ? (r.comprobante === 'paypal' ? 'Te envío el enlace de PayPal' : r.comprobante ? 'Recibí tu comprobante' : 'Te guardé el horario. Falta el pago') : 'Tu sesión quedó reservada'}</h3>
     <p><b>${esc(r.servicio)}</b><br>${cuando}${otraZona ? ' · ' + fmtHoraAR.format(ini) + ' h en Argentina' : ''}<br><span class="nota">Reserva ${esc(r.id)}</span></p>
-    ${falta ? cajaPago(r.pagos || [], r.comprobante === 'paypal' ? 'paypal' : !!r.comprobante) : ''}
+    ${falta ? cajaPago(r.pagos || (sv => sv ? opcionesPago(sv.precio, sv.precioUsd) : [])(cfg.servicios.find(x => x.id === r.servicioId)), r.comprobante === 'paypal' ? 'paypal' : !!r.comprobante) : ''}
     ${r.meet ? `<p>Enlace de la videollamada: <a href="${esc(r.meet)}" target="_blank" rel="noopener">${esc(r.meet)}</a></p>` : ''}
     <ol class="camino">
       ${falta ? '<li><div><b>Marianela aprueba tu pago</b>Apenas lo ve, tu sesión queda confirmada.</div></li>' : ''}
@@ -1256,7 +1260,9 @@ async function pintarPropuesta() {
   const planes = Datos.planes(cfg, prop.moneda), largo = Object.assign({}, cfg, { reglas: Object.assign({}, cfg.reglas, { ventanaDias: 120 }) });
   // Solo se ofrecen día y hora que estén libres las semanas seguidas que dura el programa.
   const hoy = Datos.fechaAR(), dias = [];
-  for (let k = 1; k <= 14; k++) { const f = Datos.sumarDias(hoy, k); const hs = Datos.turnos(largo, f, g.dur, ocupado).filter(h => semanas(f, g.sesiones).every(x => Datos.turnos(largo, x, g.dur, ocupado).includes(h))); if (hs.length) dias.push([f, hs]); }
+  // El programa empieza después de la sesión diagnóstica, nunca antes.
+  const tope = pr.desde ? Datos.fechaAR(new Date(pr.desde)) : '';
+  for (let k = 1; k <= 21 && dias.length < 10; k++) { const f = Datos.sumarDias(hoy, k); if (tope && f <= tope) continue; const hs = Datos.turnos(largo, f, g.dur, ocupado).filter(h => semanas(f, g.sesiones).every(x => Datos.turnos(largo, x, g.dur, ocupado).includes(h))); if (hs.length) dias.push([f, hs]); }
   if (!dias.find(d => d[0] === prop.fecha)) { prop.fecha = dias.length ? dias[0][0] : null; prop.hora = null; }
   const horas = (dias.find(d => d[0] === prop.fecha) || [0, []])[1], plan = planes.find(x => x.cuotas === prop.cuotas);
   const fechas = prop.fecha && prop.hora ? semanas(prop.fecha, g.sesiones).map(f => Datos.instante(f, prop.hora)) : [];

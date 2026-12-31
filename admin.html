@@ -88,6 +88,47 @@ th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--su
 .scroll{overflow-x:auto}
 .entrada{max-width:380px;margin:12vh auto;padding:0 16px;display:grid;gap:14px}
 [hidden]{display:none!important}
+/* ===== Rediseño: navegación tipo app (barra abajo en el celular, columna a la izquierda en computadora) ===== */
+:root{--sombra:0 18px 40px -28px rgba(35,26,28,.45)}
+body{font-size:16px;background:linear-gradient(180deg,#FBF7F2,#F6EEE8) fixed}
+.cab{background:rgba(250,246,241,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tinta);border-bottom:1px solid var(--linea)}
+.cab .f{max-width:none;padding:12px 18px}
+.cab h1{font-size:1.5rem}.cab em{color:var(--borgo)}
+.cab a{color:var(--borgo);font-weight:600}
+.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:15;background:var(--tinta);border-radius:22px;padding:6px;gap:2px;justify-content:space-between;box-shadow:0 20px 40px -18px rgba(35,26,28,.7);overflow:visible}
+.tabs button{flex:1;display:grid;justify-items:center;gap:3px;border:0;border-radius:16px;padding:8px 2px 7px;font-size:.68rem;font-weight:600;color:rgba(255,255,255,.62);position:relative;transition:background .25s,color .25s}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected="true"]{background:var(--borgo);color:#fff;border-color:transparent}
+.tabs button i{position:absolute;top:4px;right:calc(50% - 20px);min-width:17px;height:17px;border-radius:99px;background:var(--cobre);color:var(--tinta);font:700 .64rem/17px var(--sans);font-style:normal;padding:0 4px}
+main{padding:18px 14px 120px;gap:16px;max-width:820px}
+.tj,.kpi{border-radius:20px;border-color:rgba(42,35,32,.08);box-shadow:var(--sombra)}
+.tj{padding:20px 18px}
+.res,.ses,.sv,.cli{border-radius:16px}
+.btn{transition:transform .15s,box-shadow .2s,background .2s}.btn:active{transform:scale(.97)}
+.btn.p{box-shadow:0 10px 20px -12px rgba(110,31,51,.8)}
+input,select,textarea{border-radius:12px;background:#FDFBF8}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--borgo);outline-offset:1px}
+.sub{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-2px -14px 0;padding:2px 14px}.sub::-webkit-scrollbar{display:none}
+.sub button{flex:none;border:1px solid var(--linea);background:#fff;border-radius:99px;padding:9px 15px;font:600 .86rem var(--sans);color:var(--suave);cursor:pointer}
+.sub button[aria-pressed="true"]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.hola h2{font-size:2.1rem}.hola p{margin:4px 0 0;color:var(--suave)}
+.hacer{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid rgba(42,35,32,.08);background:#fff;border-radius:16px;padding:13px;font:inherit;color:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+.hacer:hover{transform:translateY(-2px);border-color:var(--cobre)}
+.hacer .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fbefd9;color:var(--alerta);font:400 1.3rem var(--serif)}
+.hacer.v .ic{background:#f1e1e5;color:var(--borgo)}.hacer.b .ic{background:#e4f2ea;color:var(--bien)}
+.hacer small{display:block;color:var(--suave);font-size:.84rem}
+.hacer .ir{color:var(--borgo);font-weight:600;font-size:.86rem;white-space:nowrap}
+.aldia{display:flex;gap:12px;align-items:center;color:var(--bien);background:#eef6f1;border-radius:16px;padding:14px 16px;font-weight:600}
+@media (min-width:900px){
+  body{padding-left:232px}
+  .cab .f{padding:14px 32px}
+  .tabs{left:0;right:auto;top:0;bottom:0;width:232px;max-width:none;margin:0;border-radius:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:88px 14px 20px;box-shadow:none}
+  .tabs::before{content:"Marianela";position:absolute;top:26px;left:26px;font:400 1.7rem var(--serif);color:#fff}
+  .tabs button{flex:none;display:flex;justify-content:flex-start;align-items:center;gap:12px;padding:13px 14px;font-size:.95rem;width:100%}
+  .tabs button i{position:static;margin-left:auto}
+  main{padding:26px 32px 60px;max-width:900px;margin:0}
+  .cab h1{visibility:hidden}
+}
 /* Clientes */
 .cli{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--linea);border-radius:12px;padding:12px;background:#fff;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,transform .2s}
 .cli:hover{border-color:var(--cobre);transform:translateY(-1px)}
@@ -128,8 +169,8 @@ th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--su
 <div id="panel" hidden>
 <div class="cab">
   <div class="f"><h1>Panel de <em>Marianela</em></h1><span style="display:flex;gap:16px"><a href="#" id="salir" hidden>Salir</a><a href="index.html">Ver la web →</a></span></div>
-  <div class="tabs" role="tablist" id="tabs"></div>
 </div>
+<nav class="tabs" role="tablist" id="tabs" aria-label="Secciones"></nav>
 <main id="vista"></main>
 </div>
 <div class="guardado" id="guardado" role="status">Cambios guardados</div>
@@ -139,10 +180,23 @@ th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--su
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-const TABS = [['reservas', 'Agenda'], ['clientes', 'Clientes'], ['programa', 'Programa'], ['horarios', 'Horarios'], ['servicios', 'Servicios'], ['pagina', 'Página'], ['enlaces', 'Enlaces'], ['contactos', 'Contactos']];
+// Cinco secciones a la vista; lo que se toca de vez en cuando queda junto en Ajustes.
+const ICO = { inicio: '<path d="M4 11.500 12 4l8 7.500V20h-5v-5H9v5H4z"/>', reservas: '<rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/>', clientes: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c.6-3.500 3.200-5.500 6.500-5.500s5.900 2 6.500 5.500M16 5.200a3.500 3.500 0 0 1 0 6.600M18.500 14.800c1.700.8 2.700 2.500 3 5.200"/>', programa: '<path d="M12 20s-7.500-4.300-7.500-10A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 7.500 3c0 5.700-7.500 10-7.500 10z"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2.800v2.400M12 18.800v2.400M2.800 12h2.400M18.800 12h2.400M5.500 5.500l1.700 1.700M16.800 16.800l1.700 1.700M5.500 18.500l1.700-1.700M16.800 7.200l1.700-1.700"/>' };
+const TABS = [['inicio', 'Inicio'], ['reservas', 'Agenda'], ['clientes', 'Clientes'], ['programa', 'Programa'], ['ajustes', 'Ajustes']];
+const AJUSTES = [['horarios', 'Horarios'], ['servicios', 'Servicios'], ['pagina', 'Página web'], ['enlaces', 'Enlaces'], ['contactos', 'Interesados']];
+const enAjustes = t => AJUSTES.some(x => x[0] === t);
+const venidera = r => r.estado !== 'cancelada' && new Date(r.inicio).getTime() + r.dur * 60e3 >= Date.now();
+// Lo que espera una acción suya: pagos e inscripciones por aprobar y llamadas que no siguieron.
+function pendientes() {
+  const pagos = reservas.filter(r => r.estado === 'pendiente' && r.servicioId !== 'programa' && venidera(r));
+  const insc = inscripciones.filter(i => i.estado === 'pendiente');
+  const conMas = new Set(reservas.filter(r => r.servicioId !== 'llamada' && r.estado !== 'cancelada').map(idCliente));
+  const retomar = reservas.filter(r => r.servicioId === 'llamada' && hecha(r) && !conMas.has(idCliente(r)));
+  return { pagos, insc, retomar, total: pagos.length + insc.length };
+}
 const fmtCu = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/San_Juan' });
 const fmtF = f => new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(f + 'T12:00:00Z'));
-let cfg, reservas = [], contactos = [], inscripciones = [], notas = [], propuestaDe = {}, clave = '', tab = 'reservas', verPasadas = false, temporizador;
+let cfg, reservas = [], contactos = [], inscripciones = [], notas = [], propuestaDe = {}, clave = '', tab = 'inicio', verPasadas = false, temporizador;
 let clienteSel = null, buscar = '', borrador = { texto: '', min: '', reservaId: '', plantilla: 'libre', mensaje: '' }, dictado = null;
 const fmtCorta = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/San_Juan' });
 const idCliente = r => String(r.email || r.tel || '').trim().toLowerCase();
@@ -179,11 +233,15 @@ function aviso(t) { const g = $('#guardado'); g.textContent = t || 'Cambios guar
 function guardar() { clearTimeout(temporizador); temporizador = setTimeout(async () => { try { await Datos.guardarConfig(cfg, clave); aviso(); } catch (e) { aviso('No se pudo guardar: ' + e.message); } }, 500); }
 
 function pintar() {
-  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" aria-selected="${k === tab}" data-t="${k}">${n}</button>`).join('');
+  if (tab === 'ajustes') tab = 'horarios';
+  const actual = enAjustes(tab) ? 'ajustes' : tab, p = pendientes(), aviso1 = { reservas: p.pagos.length, programa: p.insc.length, inicio: 0 };
+  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" aria-selected="${k === actual}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${n}${aviso1[k] ? `<i>${aviso1[k]}</i>` : ''}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; pintar(); scrollTo(0, 0); });
   const v = $('#vista');
-  v.innerHTML = (Datos.demo ? '<div class="demo">Versión de demostración: lo que cambies se guarda en este navegador y se ve al abrir la web desde acá mismo. Al conectar Google Calendar pasa a guardarse en la cuenta de Marianela.</div>' : '') + VISTAS[tab]();
+  v.innerHTML = (enAjustes(tab) ? `<div class="sub" role="group" aria-label="Ajustes">${AJUSTES.map(([k, n]) => `<button data-sub="${k}" aria-pressed="${k === tab}">${n}</button>`).join('')}</div>` : '') + (Datos.demo ? '<div class="demo">Versión de demostración: lo que cambies se guarda en este navegador y se ve al abrir la web desde acá mismo. Al conectar Google Calendar pasa a guardarse en la cuenta de Marianela.</div>' : '') + VISTAS[tab]();
   ENLAZAR[tab](v);
+  v.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { tab = b.dataset.sub; pintar(); });
+  v.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { tab = b.dataset.ir; pintar(); scrollTo(0, 0); });
 }
 
 // El comprobante se muestra dentro de la tarjeta, sin abrir otra pestaña.
@@ -246,6 +304,26 @@ const VISTAS = {
       })()}
       <section class="tj"><header><h3>Anteriores y canceladas</h3><button class="btn s" id="ver-pas">${verPasadas ? 'Ocultar' : 'Mostrar ' + resto.length}</button></header>
         ${verPasadas ? (resto.length ? resto.map(tarjeta).join('') : '<p class="vacio">Nada por acá.</p>') : ''}</section>`;
+  },
+  inicio() {
+    const p = pendientes(), ahora = new Date(), hoy = Datos.fechaAR(), man = Datos.sumarDias(hoy, 1);
+    const prox = reservas.filter(r => venidera(r) && r.estado === 'confirmada').sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+    const cerca = prox.filter(r => { const f = Datos.fechaAR(new Date(r.inicio)); return f === hoy || f === man; });
+    const hora = Number(new Intl.DateTimeFormat('es-AR', { hour: 'numeric', hour12: false, timeZone: 'America/Argentina/San_Juan' }).format(ahora));
+    const item = (cl, ic, t, s, ir, txt) => `<button class="hacer ${cl}" data-ir="${ir}"><span class="ic">${ic}</span><span style="min-width:0"><b>${t}</b><small>${s}</small></span><span class="ir">${txt} →</span></button>`;
+    const tareas = [
+      ...p.pagos.map(r => item('', '$', 'Aprobar el pago de ' + esc(r.nombre.split(' ')[0]), esc(r.servicio) + ' · ' + fmtCu.format(new Date(r.inicio)) + ' h' + (r.comprobante ? (r.comprobante === 'paypal' ? ' · pide enlace de PayPal' : ' · ya subió el comprobante') : ' · todavía no subió el comprobante'), 'reservas', 'Ver')),
+      ...p.insc.map(i => item('v', '♥', 'Aprobar la inscripción de ' + esc(i.nombre.split(' ')[0]), 'Programa · ' + (i.cuotas === 1 ? 'un pago' : i.cuotas + ' cuotas'), 'programa', 'Ver')),
+      ...(p.retomar.length ? [item('b', '↻', p.retomar.length === 1 ? 'Una llamada para retomar' : p.retomar.length + ' llamadas para retomar', 'Hicieron la llamada gratis y no reservaron la diagnóstica', 'reservas', 'Ver')] : [])];
+    const semana = prox.filter(r => new Date(r.inicio) - ahora < 7 * 864e5).length;
+    return `<div class="hola"><h2>${hora < 13 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches'}, <em style="color:var(--borgo)">Marianela</em></h2><p>${new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Argentina/San_Juan' }).format(ahora)}</p></div>
+      <section class="tj"><header><h3>Para hacer ahora</h3></header>
+        ${tareas.length ? tareas.join('') : '<div class="aldia">✓ &nbsp;Todo al día. No hay nada esperando por vos.</div>'}</section>
+      <section class="tj"><header><h3>Hoy y mañana</h3><button class="btn s" data-ir="reservas">Ver toda la agenda</button></header>
+        ${cerca.length ? cerca.map(r => `<div class="ses"><div class="fila-b" style="justify-content:space-between"><b>${fmtCu.format(new Date(r.inicio))} h</b><span class="ayuda">${esc(r.servicio)} · ${r.dur} min</span></div>
+          <div>${esc(r.nombre)}</div><div class="fila-b">${r.meet ? `<a class="btn s p" href="${esc(r.meet)}" target="_blank" rel="noopener">Entrar a Meet</a>` : ''}<button class="btn s" data-ficha="${esc(idCliente(r))}">Ficha y notas</button></div></div>`).join('')
+          : `<p class="vacio">No tenés sesiones hoy ni mañana.${prox.length ? ' La próxima es el ' + fmtCu.format(new Date(prox[0].inicio)) + ' h, con ' + esc(prox[0].nombre.split(' ')[0]) + '.' : ''}</p>`}</section>
+      <div class="kpis"><div class="kpi"><b>${semana}</b><span>sesiones en 7 días</span></div><div class="kpi"><b>${clientes().length}</b><span>personas</span></div><div class="kpi"><b>${contactos.length}</b><span>hicieron el test</span></div></div>`;
   },
   clientes() {
     const todos = clientes(), c = clienteSel && todos.find(x => x.k === clienteSel);
@@ -419,6 +497,7 @@ const ENLAZAR = {
       } catch (x) { aviso(x.message); }
     });
   },
+  inicio(v) { v.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha)); },
   clientes(v) {
     v.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha));
     const q = $('#cl-buscar'); if (q) q.oninput = () => { buscar = q.value; const p = q.selectionStart; pintar(); const n = $('#cl-buscar'); n.focus(); n.setSelectionRange(p, p); };
