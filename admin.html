@@ -219,6 +219,21 @@ html[data-tema="oscuro"] .semana button[aria-pressed="true"]{background:var(--bo
 .lista>.x{color:var(--mal)}
 .lista>*::after{content:"›";font-size:1.3rem;opacity:.5}
 @media (min-width:900px){.velo{align-items:center}.hoja{border-radius:26px;padding:14px 26px 26px}.hoja::before{display:none}}
+/* Interruptores en lugar de casillas */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:99px;background:var(--arena);border:1px solid var(--linea);position:relative;cursor:pointer;transition:background .25s;padding:0;margin:0}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+input[type=checkbox]:checked{background:var(--borgo);border-color:var(--borgo)}
+input[type=checkbox]:checked::after{transform:translateX(18px)}
+/* Secciones plegables */
+.pleg{padding:0!important;gap:0!important;overflow:hidden}
+.cabp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:16px 18px;cursor:pointer}
+.cabp span{display:grid;min-width:0}.cabp b{font:400 1.2rem var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cabp small{color:var(--suave);font-size:.8rem}
+.cabp i{font-style:normal;font-size:1.3rem;color:var(--suave);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pleg.abierta .cabp i{transform:rotate(180deg)}
+.pleg .cuerpo{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.pleg.abierta .cuerpo{grid-template-rows:1fr}
+.pleg .dentro{overflow:hidden;min-height:0;display:grid;gap:12px;padding:0 18px}
+.pleg.abierta .dentro{padding-bottom:18px}
 /* Acciones rápidas */
 .fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:14;width:56px;height:56px;border-radius:20px;border:0;background:var(--borgo);color:#fff;font:300 2rem/1 var(--sans);cursor:pointer;box-shadow:0 18px 30px -14px var(--borgo);transition:transform .2s}
 .fab:active{transform:scale(.92) rotate(45deg)}
@@ -269,7 +284,7 @@ const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', '
 // Cinco secciones a la vista; lo que se toca de vez en cuando queda junto en Ajustes.
 const ICO = { inicio: '<path d="M4 11.500 12 4l8 7.500V20h-5v-5H9v5H4z"/>', reservas: '<rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/>', clientes: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c.6-3.500 3.200-5.500 6.500-5.500s5.900 2 6.500 5.500M16 5.200a3.500 3.500 0 0 1 0 6.600M18.500 14.800c1.700.8 2.700 2.500 3 5.200"/>', programa: '<path d="M12 20s-7.500-4.300-7.500-10A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 7.500 3c0 5.700-7.500 10-7.500 10z"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2.800v2.400M12 18.800v2.400M2.800 12h2.400M18.800 12h2.400M5.500 5.500l1.700 1.700M16.800 16.800l1.700 1.700M5.500 18.500l1.700-1.700M16.800 7.200l1.700-1.700"/>' };
 const TABS = [['inicio', 'Inicio'], ['reservas', 'Agenda'], ['clientes', 'Clientes'], ['programa', 'Programa'], ['ajustes', 'Ajustes']];
-const AJUSTES = [['apariencia', 'Mi panel'], ['horarios', 'Horarios'], ['servicios', 'Servicios'], ['pagina', 'Página web'], ['enlaces', 'Enlaces'], ['contactos', 'Interesados']];
+const AJUSTES = [['apariencia', 'Mi panel'], ['horarios', 'Horarios'], ['servicios', 'Servicios'], ['precios', 'Precio del programa'], ['pagina', 'Página web'], ['enlaces', 'Enlaces'], ['contactos', 'Interesados']];
 const enAjustes = t => AJUSTES.some(x => x[0] === t);
 const venidera = r => r.estado !== 'cancelada' && new Date(r.inicio).getTime() + r.dur * 60e3 >= Date.now();
 /* ---- Preferencias de este dispositivo: cómo se ve el panel y qué muestra el inicio ---- */
@@ -363,7 +378,31 @@ function accionesRapidas() {
     $('#rap-bloq').onclick = () => { const f = $('#rap-fecha').value; if (!f) return aviso('Elegí la fecha'); if (!cfg.bloqueos.includes(f)) { cfg.bloqueos.push(f); guardar(); } aviso('Día bloqueado'); cerrarHoja(); if (tab === 'horarios') pintar(); };
   });
 }
-let filtro = 'prox', diaSel = null, tabPrevio = null;
+let filtro = 'prox', diaSel = null, tabPrevio = null, fichaTab = 'notas';
+const abiertos = {};
+function plegar(v, sel, titulo, conTitulo) {
+  const k = tab; abiertos[k] = abiertos[k] || new Set(conTitulo ? [0] : []);
+  v.querySelectorAll(sel).forEach((e, n) => {
+    const [t, s] = titulo(e), cuerpo = document.createElement('div'), dentro = document.createElement('div'), cab = document.createElement('button');
+    if (conTitulo) { const h = e.querySelector('header'); if (h) h.remove(); }
+    while (e.firstChild) dentro.appendChild(e.firstChild);
+    dentro.className = 'dentro'; cuerpo.className = 'cuerpo'; cuerpo.appendChild(dentro);
+    cab.type = 'button'; cab.className = 'cabp'; cab.innerHTML = `<span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span><i aria-hidden="true">⌄</i>`;
+    e.classList.add('pleg'); e.append(cab, cuerpo);
+    const poner = ab => { e.classList.toggle('abierta', ab); cab.setAttribute('aria-expanded', ab); cuerpo.inert = !ab; };
+    poner(abiertos[k].has(n));
+    cab.onclick = () => { const ab = !e.classList.contains('abierta'); ab ? abiertos[k].add(n) : abiertos[k].delete(n); poner(ab); };
+  });
+}
+function pestanasFicha(v) {
+  const s = [...v.querySelectorAll('section.tj')]; if (s.length < 3) return;
+  const msj = s.find(x => x.querySelector('#cl-mensaje')), resto = s.filter(x => x !== s[0] && x !== msj);
+  const seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'group');
+  seg.innerHTML = `<button data-ft="notas" aria-pressed="${fichaTab === 'notas'}">Notas e historial</button>${msj ? `<button data-ft="msj" aria-pressed="${fichaTab === 'msj'}">Enviar un mensaje</button>` : ''}`;
+  s[0].after(seg);
+  const ver = () => { if (msj) msj.hidden = fichaTab !== 'msj'; resto.forEach(x => x.hidden = fichaTab !== 'notas'); seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ft === fichaTab)); };
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { fichaTab = b.dataset.ft; ver(); }); ver();
+}
 setInterval(() => { const c = $('#cuenta'); if (c && c.dataset.t) c.textContent = cuantoFalta(Number(c.dataset.t)); }, 20000);
 function cuantoFalta(t) { const m = Math.round((t - Date.now()) / 60000); if (m <= 0) return 'Ahora'; if (m < 60) return 'En ' + m + ' min'; const h = Math.floor(m / 60); if (h < 24) return 'En ' + h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); const d = Math.floor(h / 24); return d === 1 ? 'Mañana' : 'En ' + d + ' días'; }
 
@@ -422,7 +461,11 @@ function pintar() {
   v.innerHTML = (enAjustes(tab) ? `<div class="sub" role="group" aria-label="Ajustes">${AJUSTES.map(([k, n]) => `<button data-sub="${k}" aria-pressed="${k === tab}">${n}</button>`).join('')}</div>` : '') + (Datos.demo ? '<div class="demo">Versión de demostración: lo que cambies se guarda en este navegador y se ve al abrir la web desde acá mismo. Al conectar Google Calendar pasa a guardarse en la cuenta de Marianela.</div>' : '') + VISTAS[tab]();
   ENLAZAR[tab](v);
   if (tabPrevio !== tab) { v.classList.remove('entra'); void v.offsetWidth; v.classList.add('entra'); tabPrevio = tab; }
-  $('#fab').hidden = false; $('#fab').onclick = accionesRapidas;
+  $('#fab').hidden = !(tab === 'inicio' || tab === 'reservas'); $('#fab').onclick = accionesRapidas;
+  // Los formularios largos se pliegan: se ve el resumen de cada cosa y se abre solo lo que se va a tocar.
+  if (tab === 'servicios' || tab === 'enlaces') plegar(v, '.sv', e => { const i = e.querySelectorAll('input[type=text],input:not([type])'), act = e.querySelector('input[type=checkbox]'); return [(i[0] && i[0].value) || 'Sin nombre', act && !act.checked ? 'Oculto' : '']; });
+  if (tab === 'pagina') plegar(v, 'section.tj', e => [(e.querySelector('h2,h3') || {}).textContent || '', ''], true);
+  if (tab === 'clientes' && clienteSel) pestanasFicha(v);
   v.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { tab = b.dataset.sub; pintar(); });
   v.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { tab = b.dataset.ir; pintar(); scrollTo(0, 0); });
 }
@@ -541,16 +584,20 @@ const VISTAS = {
         ${sueltas.length ? '<h3 style="margin-top:6px">Notas generales</h3>' + sueltas.map(nota).join('') : ''}</section>`;
   },
   programa() {
-    const g = cfg.programa, planes = Datos.planes(cfg, 'ARS'), usd = Datos.planes(cfg, 'USD'), l = [...inscripciones].reverse();
-    return `<section class="tj"><header><h2>Inscripciones</h2></header>
+    const l = [...inscripciones].reverse();
+    return `<div class="hola"><h2>Programa</h2><p>Quiénes están haciendo las 10 sesiones y por cuál van.</p></div><section class="tj"><header><h3>Inscripciones</h3><button class="btn s" data-sub="precios">Precio y cuotas</button></header>
         ${l.length ? l.map(i => `<div class="res ${i.estado === 'pendiente' ? 'pendiente' : ''}">
           <div class="fila-b" style="justify-content:space-between"><span class="cu">${esc(i.nombre)}</span><span class="pill ${i.estado === 'pendiente' ? 'pendiente' : ''}">${i.estado === 'pendiente' ? 'falta aprobar' : 'activa'}</span></div>
           <div>${i.cuotas === 1 ? 'Un pago' : i.cuotas + ' cuotas'}${i.total ? ' · total ' + Datos.dinero(i.total, i.moneda) + (i.cuotas > 1 ? ' · ' + i.cuotas + ' × ' + Datos.dinero(i.cuota, i.moneda) : '') : ''}</div>
-          <div class="qu">${i.sesiones.length} sesiones · ${fmtCu.format(new Date(i.sesiones[0]))} h, todas las semanas · ${esc(i.email)} · ${esc(i.tel)}</div>
+          <div class="qu">${fmtCu.format(new Date(i.sesiones[0]))} h, todas las semanas</div>
+          ${(() => { const hechas = 1 + i.sesiones.filter(x => new Date(x).getTime() < Date.now()).length, tot = i.sesiones.length + 1; return i.estado === 'pendiente' ? '' : `<div class="fila-b" style="justify-content:space-between"><span class="ayuda">Sesión ${Math.min(hechas, tot)} de ${tot}</span><button class="btn s" data-ficha="${esc(String(i.email || i.tel).toLowerCase())}">Ficha y notas</button></div><div class="barra"><i style="width:${Math.round(Math.min(hechas, tot) / tot * 100)}%"></i></div>`; })()}
           ${comprobante(i.comprobante)}
           ${i.estado === 'pendiente' ? `<div class="ac"><button class="btn s p" data-aprobar="${esc(i.id)}">Aprobar pago y confirmar sesiones</button></div>` : ''}</div>`).join('')
-          : '<p class="vacio">Todavía no hay inscripciones. Después de una sesión diagnóstica, tocá “Enviar propuesta del programa” en esa reserva.</p>'}</section>
-      <section class="tj"><header><h2>Precio y formas de pago</h2></header>
+          : '<p class="vacio">Todavía no hay inscripciones. Después de una sesión diagnóstica, abrila en la Agenda y tocá “Enviar propuesta del programa”.</p>'}</section>`;
+  },
+  precios() {
+    const g = cfg.programa, planes = Datos.planes(cfg, 'ARS'), usd = Datos.planes(cfg, 'USD');
+    return `<section class="tj"><header><h2>Precio del programa</h2></header>
         <p class="ayuda">El precio es el del programa completo de 10 sesiones. El descuento se aplica sobre ese total y después se resta la sesión diagnóstica, que la persona ya pagó.</p>
         <div class="g2">
           <label class="c" for="g-p">Precio del programa completo en pesos<input id="g-p" type="number" min="0" inputmode="numeric" value="${esc(g.precio)}" data-prog="precio" placeholder="sin cargar"></label>
@@ -711,8 +758,10 @@ const ENLAZAR = {
   programa(v) {
     v.querySelectorAll('[data-prog]').forEach(i => i.onchange = () => { const k = i.dataset.prog; cfg.programa[k] = (k === 'precio' || k === 'precioUsd') ? (i.value === '' ? '' : Number(i.value)) : Math.max(1, Number(i.value) || 1); guardar(); pintar(); });
     v.querySelectorAll('[data-plan]').forEach(i => i.onchange = () => { cfg.programa.planes[i.dataset.plan].dto = Math.min(90, Math.max(0, Number(i.value) || 0)); guardar(); pintar(); });
-    v.querySelectorAll('[data-aprobar]').forEach(b => b.onclick = async () => { try { await Datos.aprobarInscripcion(b.dataset.aprobar, clave); [reservas, inscripciones] = await Promise.all([Datos.reservas(clave), Datos.inscripciones(clave)]); aviso('Inscripción aprobada'); pintar(); } catch (x) { aviso(x.message); } });
+    v.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha));
+    v.querySelectorAll('[data-aprobar]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Confirmando las sesiones…'; try { await Datos.aprobarInscripcion(b.dataset.aprobar, clave); [reservas, inscripciones] = await Promise.all([Datos.reservas(clave), Datos.inscripciones(clave)]); aviso('Inscripción aprobada'); pintar(); } catch (x) { aviso(x.message); } });
   },
+  precios(v) { ENLAZAR.programa(v); },
   horarios(v) {
     v.querySelectorAll('input[type=time]').forEach(i => i.onchange = () => { if (i.value) { cfg.horarios[i.dataset.d][i.dataset.i][i.dataset.k] = i.value; guardar(); } });
     v.querySelectorAll('[data-agregar]').forEach(b => b.onclick = () => { const d = b.dataset.agregar, t = cfg.horarios[d] = cfg.horarios[d] || []; const ult = t[t.length - 1]; t.push(ult ? [ult[1], Datos.aHora(Math.min(Datos.aMin(ult[1]) + 120, 1439))] : ['09:00', '12:00']); guardar(); pintar(); });
