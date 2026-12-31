@@ -1391,10 +1391,20 @@ function guardarInstantanea() { if (hot && hot.snapshot) hot.snapshot(() => ({ s
 
 async function iniciar(previo) {
   if (previo && typeof previo === 'object') ['svc', 'fecha', 'hora', 'campos', 'test'].forEach(k => { if (previo[k] != null) estado[k] = previo[k]; });
-  cfg = await Datos.config();
+  // La página se pinta al instante con lo último que se vio (o lo predeterminado) y se pone al día sola
+  // cuando llegan la configuración y la agenda reales: nada queda en blanco esperando la conexión.
+  const memo = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
+  const visto = Datos.demo ? null : memo('mc_vista_cfg'), agenda = Datos.demo ? null : memo('mc_vista_agenda');
+  cfg = visto || (Datos.demo ? await Datos.config() : Datos.clon(Datos.PREDETERMINADO));
+  ocupado = agenda && Date.now() - agenda.t < 6 * 36e5 ? Object.assign(agenda.o, { gratis: agenda.g || [] }) : [];
   pedido = new URLSearchParams(location.search).get('servicio'); if (pedido) estado.svc = pedido;
-  try { ocupado = await Datos.ocupado(); } catch (e) { ocupado = []; }
   pintarMarca(); pintarServicios(); pintarFijos(); pintarTest(true); pintarAgenda(); pintarMicro(); pintarEnlaces(); ruta(); anillos(); animar();
+  const alDia = () => { pintarMicro(); if (!estado.hecha && estado.paso !== 2) pintarAgenda(); const pv = $('#propuesta-vista'); if (pv && !pv.hidden && !pv.querySelector('input:focus')) ruta(); };
+  if (Datos.demo) { try { ocupado = await Datos.ocupado(); } catch (e) {} alDia(); }
+  else {
+    Datos.config().then(c => { if (JSON.stringify(c) === JSON.stringify(cfg)) return; cfg = c; memo('mc_vista_cfg', c); pintarMarca(); pintarFijos(); pintarEnlaces(); alDia(); }).catch(() => {});
+    Datos.ocupado().then(o => { ocupado = o; memo('mc_vista_agenda', { t: Date.now(), o: [...o], g: o.gratis || [] }); alDia(); }).catch(() => {});
+  }
   const fija = $('#fija');
   const a_la_vista = new Set(), ob = new IntersectionObserver(x => { x.forEach(y => y.isIntersecting ? a_la_vista.add(y.target) : a_la_vista.delete(y.target)); fija.classList.toggle('fuera', a_la_vista.size > 0); }, { threshold: .1 });
   ob.observe($('#agenda')); ob.observe($('.portada .cta')); ob.observe($('#test-caja'));
