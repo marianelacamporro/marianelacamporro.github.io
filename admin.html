@@ -145,6 +145,90 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--borgo);outline-o
 .grabando{animation:graba 1s infinite alternate}@keyframes graba{to{box-shadow:0 0 0 6px rgba(161,42,42,.18)}}
 .kpis.k4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:520px){.kpis.k4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}.g2.apila{grid-template-columns:1fr}.dia{grid-template-columns:1fr}.dia>b{padding-top:0}}
+
+/* ===== Panel v3: el día como línea de tiempo, una acción por sesión, hoja de detalle ===== */
+:root{--papel:#fff;--fondo1:#FBF7F2;--fondo2:#F6EEE8;--acento:var(--borgo)}
+html[data-letra="grande"]{font-size:112.5%}
+body{font-size:1rem;background:linear-gradient(180deg,var(--fondo1),var(--fondo2)) fixed}
+html[data-tema="oscuro"]{--tinta:#F3ECE6;--crema:#17110F;--arena:#2A211F;--suave:#B5A79F;--linea:rgba(255,255,255,.13);--papel:#211917;--fondo1:#17110F;--fondo2:#1B1412;color-scheme:dark}
+html[data-tema="oscuro"] .tabs{background:#0E0A09}
+html[data-tema="oscuro"] .cab{background:rgba(23,17,15,.86)}
+html[data-tema="oscuro"] .demo,html[data-tema="oscuro"] .aldia{background:#2A211F;color:var(--tinta);border-color:var(--linea)}
+.tj,.kpi,.hacer,.cli,.btn,.sub button,.sv,.res,.ses,.icon{background:var(--papel);color:var(--tinta)}
+input,select,textarea{background:var(--papel);color:var(--tinta)}
+.btn.p{background:var(--borgo);color:#fff}
+.sub button[aria-pressed="true"]{background:var(--borgo);border-color:var(--borgo);color:#fff}
+main.entra>*{animation:llega .38s cubic-bezier(.2,.8,.2,1) both}
+main.entra>*:nth-child(2){animation-delay:.04s}main.entra>*:nth-child(3){animation-delay:.08s}main.entra>*:nth-child(n+4){animation-delay:.12s}
+@keyframes llega{from{opacity:0;transform:translateY(10px)}}
+/* Próxima sesión */
+.ahora{background:var(--borgo);color:#fff;border-radius:26px;padding:22px;display:grid;gap:14px;position:relative;overflow:hidden;box-shadow:0 26px 50px -30px var(--borgo)}
+.ahora::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 34px rgba(255,255,255,.05),0 0 0 70px rgba(255,255,255,.04);pointer-events:none}
+.ahora small{opacity:.8;font-size:.86rem}
+.ahora .falta{font:400 clamp(2.3rem,9vw,3.3rem)/1 var(--serif);font-variant-numeric:tabular-nums}
+.ahora .quien{font-size:1.08rem}
+.ahora .btn{border-color:rgba(255,255,255,.4);background:transparent;color:#fff}
+.ahora .btn.p{background:#fff;color:var(--borgo);border-color:#fff;box-shadow:none}
+.ahora.vacia{background:var(--papel);color:var(--tinta);border:1px dashed var(--linea);box-shadow:none}.ahora.vacia::after{display:none}
+.ahora.vacia .btn{border-color:var(--linea);color:var(--tinta)}
+/* Semana */
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.semana button{border:1px solid transparent;background:none;border-radius:16px;padding:9px 2px 8px;display:grid;justify-items:center;gap:2px;font:inherit;color:var(--suave);cursor:pointer;transition:background .25s,color .25s,transform .2s}
+.semana button b{font:400 1.45rem/1 var(--serif);color:var(--tinta)}
+.semana button span{font-size:.72rem}
+.semana button i{height:6px;display:flex;gap:3px}.semana button i u{width:6px;height:6px;border-radius:50%;background:var(--cobre)}
+.semana button[aria-pressed="true"]{background:var(--tinta);color:rgba(255,255,255,.75)}.semana button[aria-pressed="true"] b{color:#fff}
+html[data-tema="oscuro"] .semana button[aria-pressed="true"]{background:var(--borgo)}
+.semana button:active{transform:scale(.94)}
+/* Fila de sesión: hora en el riel, una sola acción a la vista */
+.riel{display:grid;gap:0;position:relative}
+.fila{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 8px 12px 0;border-radius:14px;cursor:pointer;position:relative;transition:background .2s}
+.fila:hover{background:rgba(110,31,51,.05)}
+.fila time{display:grid;justify-items:end;line-height:1.1;padding-right:12px;border-right:2px solid var(--linea)}
+.fila time b{font:400 1.25rem var(--serif);font-variant-numeric:tabular-nums}.fila time span{font-size:.72rem;color:var(--suave)}
+.fila.e-confirmada time{border-color:var(--bien)}.fila.e-pendiente time{border-color:var(--alerta)}.fila.e-cancelada{opacity:.55}.fila.e-cancelada time{border-color:var(--mal)}
+.fila .q{min-width:0;display:grid}.fila .q b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .q span{font-size:.84rem;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .q em{font-style:normal;font-weight:600;color:var(--bien)}.fila.e-pendiente .q em{color:var(--alerta)}.fila.e-pasada .q em{color:var(--suave)}.fila.e-cancelada .q em{color:var(--mal)}
+.fila .a{display:flex;gap:6px;align-items:center}
+.mas{width:36px;height:36px;border-radius:50%;border:1px solid var(--linea);background:var(--papel);color:var(--suave);cursor:pointer;font-size:1.1rem;line-height:1}
+.diat{font:400 1.15rem var(--serif);margin:14px 0 2px;display:flex;justify-content:space-between;align-items:baseline}.diat small{font:400 .8rem var(--sans);color:var(--suave)}
+.diat:first-child{margin-top:0}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:0;background:var(--arena);color:var(--suave);border-radius:99px;padding:9px 14px;font:600 .86rem var(--sans);cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-pressed="true"]{background:var(--tinta);color:#fff}html[data-tema="oscuro"] .seg button[aria-pressed="true"]{background:var(--borgo)}
+.seg button b{font-weight:600;opacity:.7;margin-left:4px}
+/* Embudo */
+.embudo{display:grid;gap:10px}
+.embudo div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.embudo span{font-size:.9rem}.embudo b{font:400 1.3rem var(--serif);font-variant-numeric:tabular-nums}
+.embudo i{grid-column:1/-1;height:8px;border-radius:8px;background:var(--arena);overflow:hidden}
+.embudo i u{display:block;height:100%;border-radius:8px;background:var(--borgo);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+/* Hoja de detalle y acciones */
+.velo{position:fixed;inset:0;background:rgba(20,12,14,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
+.velo.ver{opacity:1}
+.hoja{background:var(--papel);color:var(--tinta);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px;transform:translateY(40px);transition:transform .32s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.velo.ver .hoja{transform:none}
+.hoja::before{content:"";width:44px;height:5px;border-radius:5px;background:var(--linea);justify-self:center}
+.hoja h2{font-size:1.7rem}
+.hoja .dato{display:grid;gap:2px;font-size:.95rem}.hoja .dato small{color:var(--suave);font-size:.78rem}
+.lista{display:grid;gap:8px}
+.lista>a,.lista>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);font:600 .96rem var(--sans);text-decoration:none;cursor:pointer;text-align:left;transition:transform .15s,border-color .2s}
+.lista>a:active,.lista>button:active{transform:scale(.98)}
+.lista>.p{background:var(--borgo);border-color:var(--borgo);color:#fff}
+.lista>.x{color:var(--mal)}
+.lista>*::after{content:"›";font-size:1.3rem;opacity:.5}
+@media (min-width:900px){.velo{align-items:center}.hoja{border-radius:26px;padding:14px 26px 26px}.hoja::before{display:none}}
+/* Acciones rápidas */
+.fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:14;width:56px;height:56px;border-radius:20px;border:0;background:var(--borgo);color:#fff;font:300 2rem/1 var(--sans);cursor:pointer;box-shadow:0 18px 30px -14px var(--borgo);transition:transform .2s}
+.fab:active{transform:scale(.92) rotate(45deg)}
+@media (min-width:900px){.fab{bottom:28px;right:28px}}
+.muestras{display:flex;gap:10px;flex-wrap:wrap}
+.muestras button{width:46px;height:46px;border-radius:50%;border:3px solid var(--papel);outline:1px solid var(--linea);cursor:pointer;transition:transform .2s}
+.muestras button[aria-pressed="true"]{outline:3px solid var(--tinta);transform:scale(1.06)}
+.interr{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--linea)}.interr:first-of-type{border-top:0}
+@media (min-width:1200px){main{max-width:1120px}main:has(>.ahora){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}main:has(>.ahora)>.hola,main:has(>.ahora)>.demo{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){main.entra>*{animation:none}.hoja,.velo,.embudo i u{transition:none}}
 </style>
 </head>
 <body>
@@ -173,6 +257,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--borgo);outline-o
 <nav class="tabs" role="tablist" id="tabs" aria-label="Secciones"></nav>
 <main id="vista"></main>
 </div>
+<button class="fab" id="fab" aria-label="Acciones rápidas" hidden>+</button>
+<div class="velo" id="velo" hidden><div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-label="Detalle"></div></div>
 <div class="guardado" id="guardado" role="status">Cambios guardados</div>
 
 <script src="datos.js"></script>
@@ -183,9 +269,104 @@ const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', '
 // Cinco secciones a la vista; lo que se toca de vez en cuando queda junto en Ajustes.
 const ICO = { inicio: '<path d="M4 11.500 12 4l8 7.500V20h-5v-5H9v5H4z"/>', reservas: '<rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/>', clientes: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c.6-3.500 3.200-5.500 6.500-5.500s5.900 2 6.500 5.500M16 5.200a3.500 3.500 0 0 1 0 6.600M18.500 14.800c1.700.8 2.700 2.500 3 5.200"/>', programa: '<path d="M12 20s-7.500-4.300-7.500-10A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 7.500 3c0 5.700-7.500 10-7.500 10z"/>', ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2.800v2.400M12 18.800v2.400M2.800 12h2.400M18.800 12h2.400M5.500 5.500l1.700 1.700M16.800 16.800l1.700 1.700M5.500 18.500l1.700-1.700M16.800 7.200l1.700-1.700"/>' };
 const TABS = [['inicio', 'Inicio'], ['reservas', 'Agenda'], ['clientes', 'Clientes'], ['programa', 'Programa'], ['ajustes', 'Ajustes']];
-const AJUSTES = [['horarios', 'Horarios'], ['servicios', 'Servicios'], ['pagina', 'Página web'], ['enlaces', 'Enlaces'], ['contactos', 'Interesados']];
+const AJUSTES = [['apariencia', 'Mi panel'], ['horarios', 'Horarios'], ['servicios', 'Servicios'], ['pagina', 'Página web'], ['enlaces', 'Enlaces'], ['contactos', 'Interesados']];
 const enAjustes = t => AJUSTES.some(x => x[0] === t);
 const venidera = r => r.estado !== 'cancelada' && new Date(r.inicio).getTime() + r.dur * 60e3 >= Date.now();
+/* ---- Preferencias de este dispositivo: cómo se ve el panel y qué muestra el inicio ---- */
+const ACENTOS = [['#6E1F33', 'Bordó'], ['#4B2A4F', 'Ciruela'], ['#8A5A2B', 'Cobre'], ['#3F5B4B', 'Salvia'], ['#23395B', 'Azul noche']];
+const BLOQUES = [['proxima', 'Tu próxima sesión'], ['pendientes', 'Para hacer ahora'], ['semana', 'La semana'], ['embudo', 'Cómo viene el mes']];
+const pref = Object.assign({ nombre: 'Marianela', acento: '#6E1F33', tema: 'claro', letra: 'normal', ver: { proxima: true, pendientes: true, semana: true, embudo: true } }, (() => { try { return JSON.parse(localStorage.getItem('mc_panel_pref') || '{}'); } catch (e) { return {}; } })());
+function aplicarPref(guardar) {
+  const r = document.documentElement; r.style.setProperty('--borgo', pref.acento); r.dataset.tema = pref.tema; r.dataset.letra = pref.letra;
+  if (guardar) try { localStorage.setItem('mc_panel_pref', JSON.stringify(pref)); } catch (e) {}
+}
+aplicarPref();
+
+/* ---- Hoja que sube desde abajo: detalle de una sesión, acciones rápidas ---- */
+function abrirHoja(html, alAbrir) {
+  const v = $('#velo'), h = $('#hoja'); h.innerHTML = html; v.hidden = false; h.scrollTop = 0;
+  requestAnimationFrame(() => v.classList.add('ver')); if (alAbrir) alAbrir(h);
+}
+function cerrarHoja() { const v = $('#velo'); if (v.hidden) return; v.classList.remove('ver'); setTimeout(() => { v.hidden = true; }, 260); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarHoja(); });
+document.addEventListener('click', e => { if (e.target.id === 'velo') cerrarHoja(); });
+
+/* ---- Sesiones: una fila con la hora, la persona y UNA acción; el resto vive en el detalle ---- */
+const estadoDe = r => r.estado === 'cancelada' ? 'cancelada' : hecha(r) ? 'pasada' : r.estado === 'pendiente' ? 'pendiente' : 'confirmada';
+const ETQ = { confirmada: 'Confirmada', pendiente: 'Falta el pago', pasada: 'Realizada', cancelada: 'Cancelada' };
+const telDe = r => (r.tel || '').replace(/\D/g, '');
+const waA = (r, t) => 'https://wa.me/' + telDe(r) + '?text=' + encodeURIComponent(t);
+const fmtH = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/San_Juan' });
+const fmtDiaL = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Argentina/San_Juan' });
+const siguio = r => reservas.some(x => x.estado !== 'cancelada' && x.servicioId !== 'llamada' && idCliente(x) === idCliente(r));
+// Qué conviene hacer con esta sesión ahora mismo.
+function acciones(r) {
+  const e = estadoDe(r), n = r.nombre.split(' ')[0], id = esc(r.id), tel = telDe(r), l = [];
+  if (e === 'pendiente' && !r.grupo) l.push(`<button class="p" data-reactivar="${id}">Aprobar pago</button>`);
+  if (e === 'confirmada' && r.meet) l.push(`<a class="p" href="${esc(r.meet)}" target="_blank" rel="noopener">Entrar a Meet</a>`);
+  if (r.servicioId === 'llamada' && e !== 'cancelada' && tel && !siguio(r)) l.push(`<a class="${e === 'pasada' ? 'p' : ''}" href="${waA(r, 'Hola ' + n + ', gracias por la llamada. Te dejo el enlace para reservar tu sesión diagnóstica, que ya es la primera del programa: ' + enlaceDiag())}" target="_blank" rel="noopener">Invitar a la sesión diagnóstica</a>`);
+  if (r.servicioId !== 'programa' && r.servicioId !== 'llamada' && (e === 'confirmada' || e === 'pasada')) l.push(`<button class="${e === 'pasada' ? 'p' : ''}" data-propuesta="${id}">Enviar propuesta del programa</button>`);
+  l.push(`<button data-ficha="${esc(idCliente(r))}">Ficha y notas</button>`);
+  if (tel) l.push(`<a href="${waA(r, 'Hola ' + n + ', soy Marianela. Te escribo por tu sesión del ' + fmtCu.format(new Date(r.inicio)) + ' h.')}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`);
+  if (e === 'confirmada' || e === 'pendiente') l.push(`<button class="x" data-cancelar="${id}">Cancelar sesión</button>`);
+  if (e === 'cancelada') l.push(`<button data-reactivar="${id}">Reactivar sesión</button>`);
+  return l;
+}
+function fila(r) {
+  const e = estadoDe(r), ini = new Date(r.inicio), a = acciones(r)[0] || '';
+  const corta = /class="p"/.test(a) ? a.replace('class="p"', 'class="btn s p"').replace('Invitar a la sesión diagnóstica', 'Invitar a diagnóstica').replace('Enviar propuesta del programa', 'Enviar propuesta') : '';
+  return `<article class="fila e-${e}" data-ver="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.nombre)}, ${fmtH.format(ini)}">
+    <time><b>${fmtH.format(ini)}</b><span>${r.dur} min</span></time>
+    <div class="q"><b>${esc(r.nombre)}</b><span>${esc(r.servicio)} · <em>${ETQ[e]}</em></span></div>
+    <div class="a">${corta}<button class="mas" aria-label="Más opciones">⋯</button></div></article>`;
+}
+function abrirSesion(id) {
+  const r = reservas.find(x => x.id === id); if (!r) return; const e = estadoDe(r);
+  abrirHoja(`<div><h2>${esc(r.nombre)}</h2><p class="ayuda">${esc(r.servicio)}, ${r.dur} min</p></div>
+    <div class="fila-b"><span class="pill ${e}">${ETQ[e]}</span><b>${fmtDiaL.format(new Date(r.inicio))}, ${fmtH.format(new Date(r.inicio))} h</b></div>
+    ${r.motivo ? `<div class="dato"><small>Lo que contó al reservar</small>“${esc(r.motivo)}”</div>` : ''}
+    <div class="dato"><small>Contacto</small><span style="word-break:break-word">${esc(r.email)}<br>${esc(r.tel)}</span></div>
+    ${r.precio ? `<div class="dato"><small>Valor</small>${esc(r.precio)}${r.monedaPago ? ' (pagó en ' + (r.monedaPago === 'USD' ? 'dólares' : 'pesos') + ')' : ''}</div>` : ''}
+    ${comprobante(r.comprobante)}${propuestaDe[r.id] ? cajaPropuesta(r) : ''}
+    <div class="lista">${acciones(r).join('')}</div>`, enlazarAcciones);
+}
+// Los mismos botones funcionan en la lista, en el inicio y dentro de la hoja.
+function enlazarAcciones(raiz) {
+  const cambiar = async (b, id, e) => { b.disabled = true; const t = b.textContent; b.textContent = e === 'cancelada' ? 'Cancelando…' : 'Confirmando…';
+    try { await Datos.cambiarEstado(id, e, clave); reservas = await Datos.reservas(clave); aviso(e === 'cancelada' ? 'Sesión cancelada' : 'Listo, quedó confirmada'); cerrarHoja(); pintar(); } catch (x) { aviso(x.message); b.disabled = false; b.textContent = t; } };
+  raiz.querySelectorAll('[data-cancelar]').forEach(b => b.onclick = ev => { ev.stopPropagation();
+    if (b.dataset.seguro) return cambiar(b, b.dataset.cancelar, 'cancelada');
+    b.dataset.seguro = 1; b.textContent = 'Tocá de nuevo para cancelar'; setTimeout(() => { delete b.dataset.seguro; if (!b.disabled) b.textContent = 'Cancelar sesión'; }, 3500); });
+  raiz.querySelectorAll('[data-reactivar]').forEach(b => b.onclick = ev => { ev.stopPropagation(); cambiar(b, b.dataset.reactivar, 'confirmada'); });
+  raiz.querySelectorAll('[data-ficha]').forEach(b => b.onclick = ev => { ev.stopPropagation(); cerrarHoja(); abrirFicha(b.dataset.ficha); });
+  raiz.querySelectorAll('[data-propuesta]').forEach(b => b.onclick = async ev => { ev.stopPropagation();
+    const r = reservas.find(x => x.id === b.dataset.propuesta); b.disabled = true; b.textContent = 'Creando la propuesta…';
+    try { const p = await Datos.crearPropuesta({ reservaId: r.id, nombre: r.nombre, email: r.email, tel: r.tel }, clave);
+      propuestaDe[r.id] = Datos.demo ? 'index.html#propuesta' : new URL('index.html?propuesta=' + p.id, location.href).href; pintar(); abrirSesion(r.id);
+    } catch (x) { aviso(x.message); b.disabled = false; } });
+  raiz.querySelectorAll('[data-ver]').forEach(f => { const abrir = ev => { if (ev.target.closest('a,button:not(.mas)')) return; abrirSesion(f.dataset.ver); };
+    f.onclick = abrir; f.onkeydown = ev => { if (ev.key === 'Enter') abrir(ev); }; });
+  raiz.querySelectorAll('a[href^="https://wa.me"],a[href*="meet.google"]').forEach(x => x.addEventListener('click', ev => ev.stopPropagation()));
+}
+const copiar = async (t, ok) => { try { await navigator.clipboard.writeText(t); aviso(ok || 'Enlace copiado'); } catch (e) { aviso('No se pudo copiar'); } };
+function accionesRapidas() {
+  const web = Datos.demo ? new URL('index.html', location.href).href : (cfg.marca.sitio || new URL('index.html', location.href).href);
+  abrirHoja(`<div><h2>Acciones rápidas</h2></div>
+    <div class="lista">
+      <button data-copiar="${esc(new URL('#agenda', web).href)}">Copiar el enlace de la llamada gratis</button>
+      <button data-copiar="${esc(enlaceDiag())}">Copiar el enlace de la sesión diagnóstica</button>
+      <a href="index.html#agenda" target="_blank" rel="noopener">Reservar por alguien</a>
+      <a href="index.html" target="_blank" rel="noopener">Ver la web</a></div>
+    <div class="dato"><small>Bloquear un día (no se podrá reservar)</small>
+      <div class="fila-b"><input type="date" id="rap-fecha" min="${Datos.fechaAR()}" style="flex:1;min-width:150px"><button class="btn p" id="rap-bloq">Bloquear</button></div></div>`, h => {
+    h.querySelectorAll('[data-copiar]').forEach(b => b.onclick = () => copiar(b.dataset.copiar));
+    $('#rap-bloq').onclick = () => { const f = $('#rap-fecha').value; if (!f) return aviso('Elegí la fecha'); if (!cfg.bloqueos.includes(f)) { cfg.bloqueos.push(f); guardar(); } aviso('Día bloqueado'); cerrarHoja(); if (tab === 'horarios') pintar(); };
+  });
+}
+let filtro = 'prox', diaSel = null, tabPrevio = null;
+setInterval(() => { const c = $('#cuenta'); if (c && c.dataset.t) c.textContent = cuantoFalta(Number(c.dataset.t)); }, 20000);
+function cuantoFalta(t) { const m = Math.round((t - Date.now()) / 60000); if (m <= 0) return 'Ahora'; if (m < 60) return 'En ' + m + ' min'; const h = Math.floor(m / 60); if (h < 24) return 'En ' + h + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); const d = Math.floor(h / 24); return d === 1 ? 'Mañana' : 'En ' + d + ' días'; }
+
 // Lo que espera una acción suya: pagos e inscripciones por aprobar y llamadas que no siguieron.
 function pendientes() {
   const pagos = reservas.filter(r => r.estado === 'pendiente' && r.servicioId !== 'programa' && venidera(r));
@@ -233,13 +414,15 @@ function aviso(t) { const g = $('#guardado'); g.textContent = t || 'Cambios guar
 function guardar() { clearTimeout(temporizador); temporizador = setTimeout(async () => { try { await Datos.guardarConfig(cfg, clave); aviso(); } catch (e) { aviso('No se pudo guardar: ' + e.message); } }, 500); }
 
 function pintar() {
-  if (tab === 'ajustes') tab = 'horarios';
+  if (tab === 'ajustes') tab = 'apariencia';
   const actual = enAjustes(tab) ? 'ajustes' : tab, p = pendientes(), aviso1 = { reservas: p.pagos.length, programa: p.insc.length, inicio: 0 };
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" aria-selected="${k === actual}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${n}${aviso1[k] ? `<i>${aviso1[k]}</i>` : ''}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; pintar(); scrollTo(0, 0); });
   const v = $('#vista');
   v.innerHTML = (enAjustes(tab) ? `<div class="sub" role="group" aria-label="Ajustes">${AJUSTES.map(([k, n]) => `<button data-sub="${k}" aria-pressed="${k === tab}">${n}</button>`).join('')}</div>` : '') + (Datos.demo ? '<div class="demo">Versión de demostración: lo que cambies se guarda en este navegador y se ve al abrir la web desde acá mismo. Al conectar Google Calendar pasa a guardarse en la cuenta de Marianela.</div>' : '') + VISTAS[tab]();
   ENLAZAR[tab](v);
+  if (tabPrevio !== tab) { v.classList.remove('entra'); void v.offsetWidth; v.classList.add('entra'); tabPrevio = tab; }
+  $('#fab').hidden = false; $('#fab').onclick = accionesRapidas;
   v.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { tab = b.dataset.sub; pintar(); });
   v.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { tab = b.dataset.ir; pintar(); scrollTo(0, 0); });
 }
@@ -263,67 +446,53 @@ function cajaPropuesta(r) {
 
 const VISTAS = {
   reservas() {
-    const ahora = Date.now(), orden = [...reservas].sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
-    const prox = orden.filter(r => new Date(r.inicio).getTime() + r.dur * 60e3 >= ahora && r.estado !== 'cancelada');
-    const resto = orden.filter(r => !prox.includes(r)).reverse();
-    const sem = prox.filter(r => new Date(r.inicio) - ahora < 7 * 864e5).length;
-    const tarjeta = r => {
-      const pasada = new Date(r.inicio).getTime() + r.dur * 60e3 < ahora, e = r.estado === 'cancelada' ? 'cancelada' : pasada ? 'pasada' : r.estado === 'pendiente' ? 'pendiente' : 'confirmada';
-      const tel = (r.tel || '').replace(/\D/g, '');
-      return `<div class="res ${e}">
-        <div class="fila-b" style="justify-content:space-between"><span class="cu">${fmtCu.format(new Date(r.inicio))} h</span><span class="pill ${e}">${e === 'pasada' ? 'realizada' : e === 'pendiente' ? 'falta el pago' : e}</span></div>
-        <div><b>${esc(r.nombre)}</b> · ${esc(r.servicio)} · ${r.dur} min</div>
-        <div class="qu">${esc(r.email)} · ${esc(r.tel)}${r.precio ? ' · ' + esc(r.precio) : ''}${r.monedaPago ? ' · pagó en ' + (r.monedaPago === 'USD' ? 'dólares' : 'pesos') : ''}${r.motivo ? '<br>“' + esc(r.motivo) + '”' : ''}</div>
-        ${comprobante(r.comprobante)}
-        ${propuestaDe[r.id] ? cajaPropuesta(r) : ''}
-        <div class="ac">
-          ${r.meet ? `<a class="btn s p" href="${esc(r.meet)}" target="_blank" rel="noopener">Entrar a Meet</a>` : ''}
-          <button class="btn s" data-ficha="${esc(idCliente(r))}">Ficha y notas</button>
-          ${tel ? `<a class="btn s" href="https://wa.me/${tel}?text=${encodeURIComponent('Hola ' + r.nombre.split(' ')[0] + ', soy Marianela. Te escribo por tu sesión del ' + fmtCu.format(new Date(r.inicio)) + ' h.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-          ${e === 'pendiente' && !r.grupo ? `<button class="btn s p" data-reactivar="${esc(r.id)}">Aprobar pago</button>` : ''}
-          ${r.servicioId === 'llamada' && e !== 'cancelada' && tel ? `<a class="btn s p" href="https://wa.me/${tel}?text=${encodeURIComponent('Hola ' + r.nombre.split(' ')[0] + ', gracias por la llamada. Te dejo el enlace para reservar tu sesión diagnóstica, que ya es la primera del programa: ' + enlaceDiag())}" target="_blank" rel="noopener">Enviar sesión diagnóstica</a>` : ''}
-          ${r.servicioId !== 'programa' && r.servicioId !== 'llamada' && e !== 'cancelada' && e !== 'pendiente' ? `<button class="btn s" data-propuesta="${esc(r.id)}">Enviar propuesta del programa</button>` : ''}
-          ${(e === 'confirmada' || e === 'pendiente') ? `<button class="btn s x" data-cancelar="${esc(r.id)}">Cancelar</button>` : ''}
-          ${e === 'cancelada' ? `<button class="btn s" data-reactivar="${esc(r.id)}">Reactivar</button>` : ''}
-        </div></div>`;
-    };
-    return `<div class="kpis">
-        <div class="kpi"><b>${prox.length}</b><span>sesiones por venir</span></div>
-        <div class="kpi"><b>${sem}</b><span>en los próximos 7 días</span></div>
-        <div class="kpi"><b>${reservas.filter(r => r.estado === 'pendiente' && !r.grupo).length + inscripciones.filter(i => i.estado === 'pendiente').length}</b><span>pagos por aprobar</span></div></div>
-      <section class="tj"><header><h2>Próximas sesiones</h2></header>
-        ${prox.length ? prox.map(tarjeta).join('') : '<p class="vacio">Todavía no hay sesiones reservadas. Cuando alguien reserve desde la web aparece acá.</p>'}</section>
-      ${(() => {
-        const sigue = new Set(reservas.filter(r => r.servicioId !== 'llamada' && r.estado !== 'cancelada').map(r => (r.email || '').toLowerCase()));
-        const l = orden.filter(r => r.servicioId === 'llamada' && r.estado !== 'cancelada' && new Date(r.inicio).getTime() + r.dur * 60e3 < ahora && !sigue.has((r.email || '').toLowerCase())).reverse().slice(0, 12);
-        return `<section class="tj"><header><h3>Para retomar</h3></header><p class="ayuda">Hicieron la llamada gratis y todavía no reservaron la sesión diagnóstica. Un mensaje a los pocos días es donde más ventas se recuperan.</p>
-          ${l.length ? l.map(r => { const tel = (r.tel || '').replace(/\D/g, ''), dias = Math.floor((ahora - new Date(r.inicio)) / 864e5);
-            return `<div class="res pasada"><div class="fila-b" style="justify-content:space-between"><b>${esc(r.nombre)}</b><span class="pill pasada">hace ${dias} ${dias === 1 ? 'día' : 'días'}</span></div><div class="qu">${r.motivo ? '“' + esc(r.motivo) + '”' : ''}</div>
-              <div class="ac">${tel ? `<a class="btn s p" href="https://wa.me/${tel}?text=${encodeURIComponent('Hola ' + r.nombre.split(' ')[0] + ', ¿cómo estás? Me quedé pensando en lo que me contaste en la llamada. Si querés dar el siguiente paso, acá podés reservar tu sesión diagnóstica: ' + enlaceDiag())}" target="_blank" rel="noopener">Escribirle</a>` : ''}</div></div>`; }).join('')
-          : '<p class="vacio">Nadie pendiente por ahora.</p>'}</section>`;
-      })()}
-      <section class="tj"><header><h3>Anteriores y canceladas</h3><button class="btn s" id="ver-pas">${verPasadas ? 'Ocultar' : 'Mostrar ' + resto.length}</button></header>
-        ${verPasadas ? (resto.length ? resto.map(tarjeta).join('') : '<p class="vacio">Nada por acá.</p>') : ''}</section>`;
+    const orden = [...reservas].sort((a, b) => new Date(a.inicio) - new Date(b.inicio)), p = pendientes();
+    const prox = orden.filter(r => venidera(r)), pasadas = orden.filter(r => !venidera(r)).reverse();
+    if (filtro === 'pagar' && !p.pagos.length) filtro = 'prox';
+    const hoy = Datos.fechaAR(), man = Datos.sumarDias(hoy, 1);
+    const porDia = l => { let ult = '', h = ''; l.forEach(r => { const f = Datos.fechaAR(new Date(r.inicio)); if (f !== ult) { ult = f; const n = l.filter(x => Datos.fechaAR(new Date(x.inicio)) === f).length; h += `<h3 class="diat">${f === hoy ? 'Hoy' : f === man ? 'Mañana' : fmtDiaL.format(new Date(r.inicio))}<small>${n} ${n === 1 ? 'sesión' : 'sesiones'}</small></h3>`; } h += fila(r); }); return h; };
+    const cuerpo = filtro === 'prox' ? (prox.length ? porDia(prox) : '<p class="vacio">No hay sesiones agendadas. Compartí el enlace de la llamada gratis con el botón + para que empiecen a llegar.</p>')
+      : filtro === 'pagar' ? porDia(p.pagos.slice().sort((a, b) => new Date(a.inicio) - new Date(b.inicio)))
+      : filtro === 'retomar' ? (p.retomar.length ? '<p class="ayuda">Hicieron la llamada gratis y no reservaron la sesión diagnóstica. Un mensaje a los pocos días es donde más se recupera.</p>' + p.retomar.slice().reverse().map(fila).join('') : '<p class="vacio">Nadie para retomar por ahora.</p>')
+      : (pasadas.length ? porDia(pasadas) : '<p class="vacio">Todavía no hay sesiones anteriores.</p>');
+    const seg = [['prox', 'Próximas', prox.length], ['pagar', 'Por aprobar', p.pagos.length], ['retomar', 'Para retomar', p.retomar.length], ['pasadas', 'Anteriores', pasadas.length]];
+    return `<div class="hola"><h2>Agenda</h2></div>
+      <div class="seg" role="group" aria-label="Qué ver">${seg.map(([k, n, c]) => `<button data-filtro="${k}" aria-pressed="${k === filtro}" ${k === 'pagar' && !c ? 'disabled style="opacity:.45"' : ''}>${n}<b>${c}</b></button>`).join('')}</div>
+      <section class="tj"><div class="riel">${cuerpo}</div></section>`;
   },
   inicio() {
-    const p = pendientes(), ahora = new Date(), hoy = Datos.fechaAR(), man = Datos.sumarDias(hoy, 1);
-    const prox = reservas.filter(r => venidera(r) && r.estado === 'confirmada').sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
-    const cerca = prox.filter(r => { const f = Datos.fechaAR(new Date(r.inicio)); return f === hoy || f === man; });
+    const p = pendientes(), ahora = new Date(), hoy = Datos.fechaAR();
+    const prox = reservas.filter(r => venidera(r) && r.estado === 'confirmada').sort((a, b) => new Date(a.inicio) - new Date(b.inicio)), sig = prox[0];
     const hora = Number(new Intl.DateTimeFormat('es-AR', { hour: 'numeric', hour12: false, timeZone: 'America/Argentina/San_Juan' }).format(ahora));
-    const item = (cl, ic, t, s, ir, txt) => `<button class="hacer ${cl}" data-ir="${ir}"><span class="ic">${ic}</span><span style="min-width:0"><b>${t}</b><small>${s}</small></span><span class="ir">${txt} →</span></button>`;
+    const dias = Array.from({ length: 7 }, (x, k) => Datos.sumarDias(hoy, k)); if (!dias.includes(diaSel)) diaSel = hoy;
+    const del = f => reservas.filter(r => r.estado !== 'cancelada' && Datos.fechaAR(new Date(r.inicio)) === f).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+    const item = (cl, ic, t, s, accion) => `<div class="hacer ${cl}" style="cursor:default"><span class="ic">${ic}</span><span style="min-width:0"><b>${t}</b><small>${s}</small></span>${accion}</div>`;
     const tareas = [
-      ...p.pagos.map(r => item('', '$', 'Aprobar el pago de ' + esc(r.nombre.split(' ')[0]), esc(r.servicio) + ' · ' + fmtCu.format(new Date(r.inicio)) + ' h' + (r.comprobante ? (r.comprobante === 'paypal' ? ' · pide enlace de PayPal' : ' · ya subió el comprobante') : ' · todavía no subió el comprobante'), 'reservas', 'Ver')),
-      ...p.insc.map(i => item('v', '♥', 'Aprobar la inscripción de ' + esc(i.nombre.split(' ')[0]), 'Programa · ' + (i.cuotas === 1 ? 'un pago' : i.cuotas + ' cuotas'), 'programa', 'Ver')),
-      ...(p.retomar.length ? [item('b', '↻', p.retomar.length === 1 ? 'Una llamada para retomar' : p.retomar.length + ' llamadas para retomar', 'Hicieron la llamada gratis y no reservaron la diagnóstica', 'reservas', 'Ver')] : [])];
-    const semana = prox.filter(r => new Date(r.inicio) - ahora < 7 * 864e5).length;
-    return `<div class="hola"><h2>${hora < 13 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches'}, <em style="color:var(--borgo)">Marianela</em></h2><p>${new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Argentina/San_Juan' }).format(ahora)}</p></div>
-      <section class="tj"><header><h3>Para hacer ahora</h3></header>
-        ${tareas.length ? tareas.join('') : '<div class="aldia">✓ &nbsp;Todo al día. No hay nada esperando por vos.</div>'}</section>
-      <section class="tj"><header><h3>Hoy y mañana</h3><button class="btn s" data-ir="reservas">Ver toda la agenda</button></header>
-        ${cerca.length ? cerca.map(r => `<div class="ses"><div class="fila-b" style="justify-content:space-between"><b>${fmtCu.format(new Date(r.inicio))} h</b><span class="ayuda">${esc(r.servicio)} · ${r.dur} min</span></div>
-          <div>${esc(r.nombre)}</div><div class="fila-b">${r.meet ? `<a class="btn s p" href="${esc(r.meet)}" target="_blank" rel="noopener">Entrar a Meet</a>` : ''}<button class="btn s" data-ficha="${esc(idCliente(r))}">Ficha y notas</button></div></div>`).join('')
-          : `<p class="vacio">No tenés sesiones hoy ni mañana.${prox.length ? ' La próxima es el ' + fmtCu.format(new Date(prox[0].inicio)) + ' h, con ' + esc(prox[0].nombre.split(' ')[0]) + '.' : ''}</p>`}</section>
-      <div class="kpis"><div class="kpi"><b>${semana}</b><span>sesiones en 7 días</span></div><div class="kpi"><b>${clientes().length}</b><span>personas</span></div><div class="kpi"><b>${contactos.length}</b><span>hicieron el test</span></div></div>`;
+      ...p.pagos.map(r => item('', '$', 'Pago de ' + esc(r.nombre.split(' ')[0]), esc(r.servicio) + ', ' + fmtCu.format(new Date(r.inicio)) + ' h. ' + (r.comprobante ? (r.comprobante === 'paypal' ? 'Pidió el enlace de PayPal.' : 'Ya subió el comprobante.') : 'Todavía no subió el comprobante.'), `<button class="btn s p" data-ver="${esc(r.id)}">Revisar</button>`)),
+      ...p.insc.map(i => item('v', '♥', 'Inscripción de ' + esc(i.nombre.split(' ')[0]), 'Programa, ' + (i.cuotas === 1 ? 'un pago' : i.cuotas + ' cuotas') + '.', `<button class="btn s p" data-ir="programa">Revisar</button>`)),
+      ...(p.retomar.length ? [item('b', '↻', p.retomar.length === 1 ? 'Una llamada para retomar' : p.retomar.length + ' llamadas para retomar', 'No reservaron la sesión diagnóstica.', `<button class="btn s" data-retomar>Ver</button>`)] : [])];
+    const cl = clientes(), paso = [['Hicieron el test', contactos.length], ['Tomaron la llamada gratis', cl.filter(c => c.ses.some(r => r.servicioId === 'llamada' && r.estado !== 'cancelada')).length], ['Reservaron la diagnóstica', cl.filter(c => c.etapa !== 'llamada').length], ['Entraron al programa', cl.filter(c => c.etapa === 'prog').length]], tope = Math.max(1, ...paso.map(x => x[1]));
+    const B = pref.ver;
+    return `<div class="hola"><h2>${hora < 13 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches'}, ${esc(pref.nombre)}</h2><p>${fmtDiaL.format(ahora)}</p></div>
+      ${!B.proxima ? '' : sig ? `<section class="ahora"><small>Tu próxima sesión</small><div class="falta" id="cuenta" data-t="${new Date(sig.inicio).getTime()}">${cuantoFalta(new Date(sig.inicio).getTime())}</div>
+          <div class="quien"><b>${esc(sig.nombre)}</b><br><small>${esc(sig.servicio)}, ${fmtCu.format(new Date(sig.inicio))} h</small></div>
+          <div class="fila-b">${sig.meet ? `<a class="btn p" href="${esc(sig.meet)}" target="_blank" rel="noopener">Entrar a Meet</a>` : ''}<button class="btn" data-ver="${esc(sig.id)}">Ver detalle</button></div></section>`
+        : `<section class="ahora vacia"><small>Tu próxima sesión</small><div class="falta">Agenda libre</div><div class="quien">Cuando alguien reserve desde la web, aparece acá con la cuenta regresiva.</div><div class="fila-b"><button class="btn" id="ini-copiar">Copiar el enlace para reservar</button></div></section>`}
+      ${!B.pendientes ? '' : `<section class="tj"><header><h3>Para hacer ahora</h3></header>${tareas.length ? tareas.join('') : '<div class="aldia">✓ &nbsp;Todo al día. Nada espera por vos.</div>'}</section>`}
+      ${!B.semana ? '' : `<section class="tj"><header><h3>La semana</h3><button class="btn s" data-ir="reservas">Agenda completa</button></header>
+        <div class="semana" role="group" aria-label="Día">${dias.map(f => { const n = del(f).length, d = new Date(f + 'T12:00:00Z'); return `<button data-dia="${f}" aria-pressed="${f === diaSel}" aria-label="${f}, ${n} sesiones"><span>${f === hoy ? 'hoy' : ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getUTCDay()]}</span><b>${d.getUTCDate()}</b><i>${'<u></u>'.repeat(Math.min(n, 4))}</i></button>`; }).join('')}</div>
+        <div class="riel">${del(diaSel).length ? del(diaSel).map(fila).join('') : `<p class="vacio">${cfg.bloqueos.includes(diaSel) ? 'Día bloqueado: no se puede reservar.' : 'Sin sesiones este día.'}</p>`}</div></section>`}
+      ${!B.embudo ? '' : `<section class="tj"><header><h3>De la web al programa</h3></header><p class="ayuda">Cuánta gente llega a cada paso. Donde más se achica la barra es donde conviene insistir.</p>
+        <div class="embudo">${paso.map(([t, n]) => `<div><span>${t}</span><b>${n}</b><i><u data-w="${Math.round(n / tope * 100)}"></u></i></div>`).join('')}</div></section>`}`;
+  },
+  apariencia() {
+    return `<section class="tj"><header><h2>Mi panel</h2></header><p class="ayuda">Estos cambios son de este dispositivo: podés tener el celular de una forma y la computadora de otra.</p>
+        <label class="c" for="pf-nombre">Cómo querés que te salude<input id="pf-nombre" value="${esc(pref.nombre)}" maxlength="24"></label>
+        <div class="dato"><span class="ayuda">Color</span><div class="muestras">${ACENTOS.map(([c, n]) => `<button data-acento="${c}" aria-pressed="${c === pref.acento}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('')}</div></div>
+        <div class="interr"><span>Fondo oscuro</span><input type="checkbox" id="pf-tema" ${pref.tema === 'oscuro' ? 'checked' : ''} aria-label="Fondo oscuro"></div>
+        <div class="interr"><span>Letra más grande</span><input type="checkbox" id="pf-letra" ${pref.letra === 'grande' ? 'checked' : ''} aria-label="Letra más grande"></div></section>
+      <section class="tj"><header><h3>Qué ver en el inicio</h3></header>
+        ${BLOQUES.map(([k, n]) => `<div class="interr"><span>${n}</span><input type="checkbox" data-bloque="${k}" ${pref.ver[k] ? 'checked' : ''} aria-label="${n}"></div>`).join('')}</section>`;
   },
   clientes() {
     const todos = clientes(), c = clienteSel && todos.find(x => x.k === clienteSel);
@@ -481,23 +650,25 @@ const VISTAS = {
 
 const ENLAZAR = {
   reservas(v) {
-    const cambiar = async (id, e) => { try { await Datos.cambiarEstado(id, e, clave); reservas = await Datos.reservas(clave); aviso(e === 'cancelada' ? 'Sesión cancelada' : 'Sesión confirmada'); pintar(); } catch (x) { aviso(x.message); } };
-    v.querySelectorAll('[data-cancelar]').forEach(b => b.onclick = () => {
-      // Confirmación en dos toques, sin diálogos del navegador.
-      if (b.dataset.seguro) return cambiar(b.dataset.cancelar, 'cancelada');
-      b.dataset.seguro = 1; b.textContent = 'Tocá de nuevo para cancelar'; setTimeout(() => { delete b.dataset.seguro; b.textContent = 'Cancelar'; }, 3500);
-    });
-    v.querySelectorAll('[data-reactivar]').forEach(b => b.onclick = () => cambiar(b.dataset.reactivar, 'confirmada'));
-    $('#ver-pas').onclick = () => { verPasadas = !verPasadas; pintar(); };
-    v.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha));
-    v.querySelectorAll('[data-propuesta]').forEach(b => b.onclick = async () => {
-      const r = reservas.find(x => x.id === b.dataset.propuesta);
-      try { const p = await Datos.crearPropuesta({ reservaId: r.id, nombre: r.nombre, email: r.email, tel: r.tel }, clave);
-        propuestaDe[r.id] = Datos.demo ? 'index.html#propuesta' : new URL('index.html?propuesta=' + p.id, location.href).href; pintar();
-      } catch (x) { aviso(x.message); }
-    });
+    enlazarAcciones(v);
+    v.querySelectorAll('[data-filtro]').forEach(b => b.onclick = () => { filtro = b.dataset.filtro; pintar(); });
   },
-  inicio(v) { v.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha)); },
+  inicio(v) {
+    enlazarAcciones(v);
+    v.querySelectorAll('button[data-ver]').forEach(b => b.onclick = () => abrirSesion(b.dataset.ver));
+    v.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { diaSel = b.dataset.dia; pintar(); });
+    v.querySelectorAll('[data-retomar]').forEach(b => b.onclick = () => { filtro = 'retomar'; tab = 'reservas'; pintar(); scrollTo(0, 0); });
+    const c = $('#ini-copiar'); if (c) c.onclick = () => copiar(new URL('index.html#agenda', location.href).href);
+    requestAnimationFrame(() => v.querySelectorAll('.embudo u').forEach(u => { u.style.width = u.dataset.w + '%'; }));
+  },
+  apariencia(v) {
+    const cambia = () => { aplicarPref(true); };
+    $('#pf-nombre').oninput = e => { pref.nombre = e.target.value.trim() || 'Marianela'; cambia(); };
+    v.querySelectorAll('[data-acento]').forEach(b => b.onclick = () => { pref.acento = b.dataset.acento; cambia(); pintar(); });
+    $('#pf-tema').onchange = e => { pref.tema = e.target.checked ? 'oscuro' : 'claro'; cambia(); };
+    $('#pf-letra').onchange = e => { pref.letra = e.target.checked ? 'grande' : 'normal'; cambia(); };
+    v.querySelectorAll('[data-bloque]').forEach(b => b.onchange = () => { pref.ver[b.dataset.bloque] = b.checked; cambia(); });
+  },
   clientes(v) {
     v.querySelectorAll('[data-ficha]').forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha));
     const q = $('#cl-buscar'); if (q) q.oninput = () => { buscar = q.value; const p = q.selectionStart; pintar(); const n = $('#cl-buscar'); n.focus(); n.setSelectionRange(p, p); };
